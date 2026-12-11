@@ -19,6 +19,7 @@ import org.junit.Test;
 import org.pentaho.database.DatabaseDialectException;
 import org.pentaho.database.dialect.GenericDatabaseDialect;
 import org.pentaho.database.dialect.MSSQLServerNativeDatabaseDialect;
+import org.pentaho.database.dialect.SnowflakeDatabaseDialect;
 import org.pentaho.database.model.DatabaseAccessType;
 import org.pentaho.database.model.IDatabaseConnection;
 import org.pentaho.database.util.DatabaseTypeHelper;
@@ -54,6 +55,48 @@ public class DatabaseConnectionServiceIT {
     dialectService = new DatabaseDialectService( false );
     connectionService = new DatabaseConnectionService( dialectService );
     helper = new DatabaseTypeHelper( dialectService.getDatabaseTypes() );
+  }
+
+  @Test
+  public void testCreateSnowflakeConnectionFromDriverClasses() throws DatabaseDialectException {
+    String url = "jdbc:snowflake://account.snowflakecomputing.com:443/?db=test&warehouse=WH";
+    for ( String driver : new String[] { SnowflakeDatabaseDialect.REMOVED_DRIVER_CLASS,
+      SnowflakeDatabaseDialect.DEPRECATED_DRIVER_CLASS, SnowflakeDatabaseDialect.DRIVER_CLASS } ) {
+      IDatabaseConnection conn = connectionService.createDatabaseConnection( driver, url );
+
+      assertEquals( SnowflakeDatabaseDialect.DBTYPE.getShortName(), conn.getDatabaseType().getShortName() );
+      assertEquals( "account.snowflakecomputing.com", conn.getHostname() );
+      assertEquals( "443", conn.getDatabasePort() );
+      assertEquals( "test", conn.getDatabaseName() );
+      assertEquals( "WH", conn.getAttributes().get( SnowflakeDatabaseDialect.WAREHOUSE ) );
+      assertEquals( url, dialectService.getDialect( conn ).getURLWithExtraOptions( conn ) );
+    }
+  }
+
+  @Test
+  public void testCreateSnowflakeConnectionFromLegacyDriversWithoutPort() throws DatabaseDialectException {
+    String url = "jdbc:snowflake://account.snowflakecomputing.com/?db=test&warehouse=WH";
+    String expectedUrl = "jdbc:snowflake://account.snowflakecomputing.com:443/?db=test&warehouse=WH";
+    for ( String driver : new String[] { SnowflakeDatabaseDialect.REMOVED_DRIVER_CLASS,
+      SnowflakeDatabaseDialect.DEPRECATED_DRIVER_CLASS } ) {
+      IDatabaseConnection conn = connectionService.createDatabaseConnection( driver, url );
+
+      assertEquals( SnowflakeDatabaseDialect.DBTYPE.getShortName(), conn.getDatabaseType().getShortName() );
+      assertEquals( "account.snowflakecomputing.com", conn.getHostname() );
+      assertEquals( "test", conn.getDatabaseName() );
+      assertEquals( "WH", conn.getAttributes().get( SnowflakeDatabaseDialect.WAREHOUSE ) );
+      assertEquals( expectedUrl, dialectService.getDialect( conn ).getURLWithExtraOptions( conn ) );
+    }
+  }
+
+  @Test
+  public void testLegacySnowflakeDriverWithNonSnowflakeUrlUsesNewDriverClass() {
+    IDatabaseConnection conn = connectionService.createDatabaseConnection(
+      SnowflakeDatabaseDialect.REMOVED_DRIVER_CLASS, "jdbc:custom://host/db" );
+
+    assertEquals( DATABASE_SHORTNAME_GENERIC, conn.getDatabaseType().getShortName() );
+    assertEquals( SnowflakeDatabaseDialect.DRIVER_CLASS,
+      conn.getAttributes().get( GenericDatabaseDialect.ATTRIBUTE_CUSTOM_DRIVER_CLASS ) );
   }
 
   @Test
