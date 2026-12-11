@@ -19,8 +19,24 @@ import org.pentaho.database.model.DatabaseConnection;
 import org.pentaho.database.model.IDatabaseConnection;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 public class SnowflakeDatabaseDialectTest {
+  @Test
+  public void usesSnowflakeJdbc4Driver() {
+    SnowflakeDatabaseDialect dialect = new SnowflakeDatabaseDialect();
+    assertEquals( SnowflakeDatabaseDialect.DRIVER_CLASS, dialect.getNativeDriver() );
+  }
+
+  @Test
+  public void detectsLegacyDriverClasses() {
+    assertTrue( SnowflakeDatabaseDialect.isLegacyDriverClass( SnowflakeDatabaseDialect.REMOVED_DRIVER_CLASS ) );
+    assertTrue( SnowflakeDatabaseDialect.isLegacyDriverClass( SnowflakeDatabaseDialect.DEPRECATED_DRIVER_CLASS ) );
+    assertFalse( SnowflakeDatabaseDialect.isLegacyDriverClass( SnowflakeDatabaseDialect.DRIVER_CLASS ) );
+    assertFalse( SnowflakeDatabaseDialect.isLegacyDriverClass( null ) );
+  }
+
   @Test
   public void databaseOptionsUsesCorrectSeparator() throws DatabaseDialectException {
     SnowflakeDatabaseDialect dialect = new SnowflakeDatabaseDialect();

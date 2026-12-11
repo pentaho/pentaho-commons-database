@@ -24,6 +24,18 @@ public class SnowflakeDatabaseDialect extends AbstractDatabaseDialect {
 
   public static final String WAREHOUSE = "warehouse";
 
+  public static final String DRIVER_CLASS = "net.snowflake.client.api.driver.SnowflakeDriver";
+  public static final String REMOVED_DRIVER_CLASS = "com.snowflake.client.jdbc.SnowflakeDriver";
+  public static final String DEPRECATED_DRIVER_CLASS = "net.snowflake.client.jdbc.SnowflakeDriver";
+
+  public static boolean isLegacyDriverClass( String driverClass ) {
+    if ( driverClass == null ) {
+      return false;
+    }
+    String trimmed = driverClass.trim();
+    return REMOVED_DRIVER_CLASS.equals( trimmed ) || DEPRECATED_DRIVER_CLASS.equals( trimmed );
+  }
+
   public static final IDatabaseType DBTYPE = new DatabaseType( "Snowflake", "SNOWFLAKEHV", DatabaseAccessType.getList(
     DatabaseAccessType.NATIVE, DatabaseAccessType.JNDI ), 443,
     "https://docs.snowflake.net/manuals/user-guide/jdbc-configure.html#jdbc-driver-connection-string" );
@@ -57,11 +69,11 @@ public class SnowflakeDatabaseDialect extends AbstractDatabaseDialect {
   }
 
   @Override public String[] getUsedLibraries() {
-    return new String[] { "snowflake-jdbc-3.24.0.jar" };
+    return new String[] { "snowflake-jdbc-4.4.1.jar" };
   }
 
   @Override public String getNativeDriver() {
-    return "net.snowflake.client.jdbc.SnowflakeDriver";
+    return DRIVER_CLASS;
   }
 
   @Override public IDatabaseType getDatabaseType() {
