@@ -20,6 +20,7 @@ import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.pentaho.database.IDatabaseDialect;
 import org.pentaho.database.dialect.GenericDatabaseDialect;
+import org.pentaho.database.dialect.SnowflakeDatabaseDialect;
 import org.pentaho.database.model.DatabaseConnectionPoolParameter;
 import org.pentaho.database.model.IDatabaseConnection;
 import org.pentaho.database.util.DatabaseUtil;
@@ -107,6 +108,12 @@ public class DatabaseConnectionService implements IDatabaseConnectionService {
 
   
   public IDatabaseConnection createDatabaseConnection(String driver, String url) {
+    if (SnowflakeDatabaseDialect.isLegacyDriverClass(driver)) {
+      logger.warn("JDBC driver class '" + driver.trim() + "' is deprecated. Using '"
+        + SnowflakeDatabaseDialect.DRIVER_CLASS + "' instead. Update the connection to use '"
+        + SnowflakeDatabaseDialect.DRIVER_CLASS + "'.");
+      driver = SnowflakeDatabaseDialect.DRIVER_CLASS;
+    }
     for (IDatabaseDialect dialect : dialectService.getDatabaseDialects()) {
       if (dialect.getNativeDriver() != null && 
           dialect.getNativeDriver().equals(driver)) {
