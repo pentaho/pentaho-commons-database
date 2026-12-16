@@ -15,6 +15,7 @@ package org.pentaho.database.service;
 
 import org.junit.Assert;
 import org.junit.Test;
+import org.pentaho.database.DatabaseDialectException;
 import org.pentaho.database.dialect.GenericDatabaseDialect;
 import org.pentaho.database.dialect.MSSQLServerNativeDatabaseDialect;
 import org.pentaho.database.dialect.SnowflakeDatabaseDialect;
@@ -38,77 +39,88 @@ public class DatabaseConnectionServiceIT {
     dbmeta.setServername( "test" ); //(true);
   }
 
-public void testCreateSnowflakeConnectionFromDriverClasses() throws DatabaseDialectException {
+  @Test
+  public void testCreateSnowflakeConnectionFromDriverClasses() throws DatabaseDialectException {
+    DatabaseDialectService dialectService = new DatabaseDialectService( false );
+    DatabaseConnectionService connectionService = new DatabaseConnectionService( dialectService );
     String url = "jdbc:snowflake://account.snowflakecomputing.com:443/?db=test&warehouse=WH";
     for ( String driver : new String[] { SnowflakeDatabaseDialect.REMOVED_DRIVER_CLASS,
       SnowflakeDatabaseDialect.DEPRECATED_DRIVER_CLASS, SnowflakeDatabaseDialect.DRIVER_CLASS } ) {
       IDatabaseConnection conn = connectionService.createDatabaseConnection( driver, url );
 
-      assertEquals( SnowflakeDatabaseDialect.DBTYPE.getShortName(), conn.getDatabaseType().getShortName() );
-      assertEquals( "account.snowflakecomputing.com", conn.getHostname() );
-      assertEquals( "443", conn.getDatabasePort() );
-      assertEquals( "test", conn.getDatabaseName() );
-      assertEquals( "WH", conn.getAttributes().get( SnowflakeDatabaseDialect.WAREHOUSE ) );
-      assertEquals( url, dialectService.getDialect( conn ).getURLWithExtraOptions( conn ) );
+      Assert.assertEquals( SnowflakeDatabaseDialect.DBTYPE.getShortName(), conn.getDatabaseType().getShortName() );
+      Assert.assertEquals( "account.snowflakecomputing.com", conn.getHostname() );
+      Assert.assertEquals( "443", conn.getDatabasePort() );
+      Assert.assertEquals( "test", conn.getDatabaseName() );
+      Assert.assertEquals( "WH", conn.getAttributes().get( SnowflakeDatabaseDialect.WAREHOUSE ) );
+      Assert.assertEquals( url, dialectService.getDialect( conn ).getURLWithExtraOptions( conn ) );
     }
   }
 
   @Test
   public void testCreateSnowflakeConnectionFromLegacyDriversWithoutPort() throws DatabaseDialectException {
+    DatabaseDialectService dialectService = new DatabaseDialectService( false );
+    DatabaseConnectionService connectionService = new DatabaseConnectionService( dialectService );
     String url = "jdbc:snowflake://account.snowflakecomputing.com/?db=test&warehouse=WH";
     String expectedUrl = "jdbc:snowflake://account.snowflakecomputing.com:443/?db=test&warehouse=WH";
     for ( String driver : new String[] { SnowflakeDatabaseDialect.REMOVED_DRIVER_CLASS,
       SnowflakeDatabaseDialect.DEPRECATED_DRIVER_CLASS } ) {
       IDatabaseConnection conn = connectionService.createDatabaseConnection( driver, url );
 
-      assertEquals( SnowflakeDatabaseDialect.DBTYPE.getShortName(), conn.getDatabaseType().getShortName() );
-      assertEquals( "account.snowflakecomputing.com", conn.getHostname() );
-      assertEquals( "test", conn.getDatabaseName() );
-      assertEquals( "WH", conn.getAttributes().get( SnowflakeDatabaseDialect.WAREHOUSE ) );
-      assertEquals( expectedUrl, dialectService.getDialect( conn ).getURLWithExtraOptions( conn ) );
+      Assert.assertEquals( SnowflakeDatabaseDialect.DBTYPE.getShortName(), conn.getDatabaseType().getShortName() );
+      Assert.assertEquals( "account.snowflakecomputing.com", conn.getHostname() );
+      Assert.assertEquals( "test", conn.getDatabaseName() );
+      Assert.assertEquals( "WH", conn.getAttributes().get( SnowflakeDatabaseDialect.WAREHOUSE ) );
+      Assert.assertEquals( expectedUrl, dialectService.getDialect( conn ).getURLWithExtraOptions( conn ) );
     }
   }
 
   @Test
   public void testCreateSnowflakeConnectionFromLegacyDriversWithHttpsAuthenticator() throws DatabaseDialectException {
+    DatabaseDialectService dialectService = new DatabaseDialectService( false );
+    DatabaseConnectionService connectionService = new DatabaseConnectionService( dialectService );
     String query = "?db=test&warehouse=WH&authenticator=https://example.okta.com";
     String url = "jdbc:snowflake://account.snowflakecomputing.com/" + query;
     for ( String driver : new String[] { SnowflakeDatabaseDialect.REMOVED_DRIVER_CLASS,
       SnowflakeDatabaseDialect.DEPRECATED_DRIVER_CLASS } ) {
       IDatabaseConnection conn = connectionService.createDatabaseConnection( driver, url );
 
-      assertEquals( SnowflakeDatabaseDialect.DBTYPE.getShortName(), conn.getDatabaseType().getShortName() );
-      assertEquals( "account.snowflakecomputing.com", conn.getHostname() );
-      assertEquals( "test", conn.getDatabaseName() );
-      assertEquals( "WH", conn.getAttributes().get( SnowflakeDatabaseDialect.WAREHOUSE ) );
-      assertEquals( "https://example.okta.com", conn.getExtraOptions().get( "SNOWFLAKEHV.authenticator" ) );
-      assertEquals( "jdbc:snowflake://account.snowflakecomputing.com:443/" + query,
+      Assert.assertEquals( SnowflakeDatabaseDialect.DBTYPE.getShortName(), conn.getDatabaseType().getShortName() );
+      Assert.assertEquals( "account.snowflakecomputing.com", conn.getHostname() );
+      Assert.assertEquals( "test", conn.getDatabaseName() );
+      Assert.assertEquals( "WH", conn.getAttributes().get( SnowflakeDatabaseDialect.WAREHOUSE ) );
+      Assert.assertEquals( "https://example.okta.com", conn.getExtraOptions().get( "SNOWFLAKEHV.authenticator" ) );
+      Assert.assertEquals( "jdbc:snowflake://account.snowflakecomputing.com:443/" + query,
         dialectService.getDialect( conn ).getURLWithExtraOptions( conn ) );
     }
   }
 
   @Test
   public void testCreateSnowflakeConnectionFromLegacyDriversWithoutWarehouse() throws DatabaseDialectException {
+    DatabaseDialectService dialectService = new DatabaseDialectService( false );
+    DatabaseConnectionService connectionService = new DatabaseConnectionService( dialectService );
     String url = "jdbc:snowflake://account.snowflakecomputing.com:443/?db=test";
     for ( String driver : new String[] { SnowflakeDatabaseDialect.REMOVED_DRIVER_CLASS,
       SnowflakeDatabaseDialect.DEPRECATED_DRIVER_CLASS } ) {
       IDatabaseConnection conn = connectionService.createDatabaseConnection( driver, url );
 
-      assertEquals( SnowflakeDatabaseDialect.DBTYPE.getShortName(), conn.getDatabaseType().getShortName() );
-      assertEquals( "account.snowflakecomputing.com", conn.getHostname() );
-      assertEquals( "test", conn.getDatabaseName() );
-      assertNull( conn.getAttributes().get( SnowflakeDatabaseDialect.WAREHOUSE ) );
-      assertEquals( url, dialectService.getDialect( conn ).getURLWithExtraOptions( conn ) );
+      Assert.assertEquals( SnowflakeDatabaseDialect.DBTYPE.getShortName(), conn.getDatabaseType().getShortName() );
+      Assert.assertEquals( "account.snowflakecomputing.com", conn.getHostname() );
+      Assert.assertEquals( "test", conn.getDatabaseName() );
+      Assert.assertNull( conn.getAttributes().get( SnowflakeDatabaseDialect.WAREHOUSE ) );
+      Assert.assertEquals( url, dialectService.getDialect( conn ).getURLWithExtraOptions( conn ) );
     }
   }
 
   @Test
   public void testLegacySnowflakeDriverWithNonSnowflakeUrlUsesNewDriverClass() {
+    DatabaseDialectService dialectService = new DatabaseDialectService( false );
+    DatabaseConnectionService connectionService = new DatabaseConnectionService( dialectService );
     IDatabaseConnection conn = connectionService.createDatabaseConnection(
       SnowflakeDatabaseDialect.REMOVED_DRIVER_CLASS, "jdbc:custom://host/db" );
 
-    assertEquals( DATABASE_SHORTNAME_GENERIC, conn.getDatabaseType().getShortName() );
-    assertEquals( SnowflakeDatabaseDialect.DRIVER_CLASS,
+    Assert.assertEquals( "GENERIC", conn.getDatabaseType().getShortName() );
+    Assert.assertEquals( SnowflakeDatabaseDialect.DRIVER_CLASS,
       conn.getAttributes().get( GenericDatabaseDialect.ATTRIBUTE_CUSTOM_DRIVER_CLASS ) );
   }
 
